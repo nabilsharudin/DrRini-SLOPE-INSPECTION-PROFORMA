@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+:root { --basalt:#0f172a; --slate:#475569; --line:#e2e8f0; --canvas:#f8fafc; --teal:#0f766e; }
+* { box-sizing: border-box; }
+html { background: var(--canvas); }
+body { margin: 0; color: var(--basalt); background: var(--canvas); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.field-label { display:block; margin-bottom:.45rem; font-size:.76rem; line-height:1rem; font-weight:650; color:#334155; }
+.field-input { width:100%; min-height:2.65rem; border:1px solid #cbd5e1; border-radius:.375rem; background:white; padding:.65rem .75rem; color:#0f172a; outline:none; }
+.field-input:focus { border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,.11); }
+.panel { border:1px solid var(--line); border-radius:.5rem; background:white; }
+.print-report { display:block; }
+@media print {
+  @page { size:A4; margin:12mm; }
+  body { background:white; }
+  .app-shell > * { display:none !important; }
+  .app-shell > .fixed.inset-0.z-50.overflow-y-auto { display:block !important; position:static !important; overflow:visible !important; background:white !important; padding:0 !important; }
+  .preview-chrome { display:none !important; }
+  .print-report { display:block !important; max-width:none !important; padding:0 !important; color:#0f172a; font-size:9.5pt; }
+  .print-report footer { display:none !important; }
+  .print-section { break-inside:auto; }
+  .print-section h2 { break-after:avoid; }
+  .print-photos figure { break-inside:avoid; }
+}
+@media (max-width: 760px) {
+  .mobile-scroll { overflow-x:auto; scrollbar-width:thin; }
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173447">
+  <title>SDEB Field Inspection</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="SDEB inspections home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>SDEB</strong><small>Slope field inspection</small></span>
+    </a>
+    <button class="text-button" id="resetButton" type="button">Clear draft</button>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <div>
+        <p class="context-line"><span class="live-dot"></span> Field mode · works offline after loading</p>
+        <h1>Inspect the slope,<br>not the paperwork.</h1>
+        <p class="intro-copy">Capture the location, condition, risk and site photos in one guided inspection.</p>
+      </div>
+      <div class="start-panel">
+        <div class="draft-status">
+          <span>Today</span>
+          <strong id="todayLabel">—</strong>
+        </div>
+        <button class="primary-button" id="startButton" type="button">Start field inspection</button>
+        <p id="draftMessage">No unfinished inspection on this device.</p>
+      </div>
+    </section>
+
+    <form id="inspectionForm" class="inspection-shell" hidden novalidate>
+      <aside class="step-rail" aria-label="Inspection progress">
+        <div class="inspection-code">FIELD / <span id="inspectionCode">NEW</span></div>
+        <ol id="stepList">
+          <li class="active"><button type="button" data-go="0"><span>01</span> Site</button></li>
+          <li><button type="button" data-go="1"><span>02</span> Geometry</button></li>
+          <li><button type="button" data-go="2"><span>03</span> Condition</button></li>
+          <li><button type="button" data-go="3"><span>04</span> Damage</button></li>
+          <li><button type="button" data-go="4"><span>05</span> Review</button></li>
+        </ol>
+        <div class="rail-save"><span id="saveState">Draft ready</span><small>Saved on this device</small></div>
+      </aside>
+
+      <div class="form-stage">
+        <div class="mobile-progress"><span id="mobileStep">Step 1 of 5</span><progress id="progress" max="5" value="1"></progress></div>
+
+        <section class="form-step active" data-step="0">
+          <div class="step-heading"><div><span>01</span><h2>Identify the site</h2></div><p>Start with who, where and which slope.</p></div>
+          <div class="gps-panel" id="gpsPanel">
+            <div><span class="target-icon" aria-hidden="true"></span><strong>Site coordinates</strong><small id="gpsStatus" aria-live="polite">Captured automatically when the inspection starts</small></div>
+            <button class="secondary-button" id="gpsButton" type="button">Retry location</button>
+          </div>
+          <div class="location-map-wrap">
+            <div id="locationMap" class="location-map" role="img" aria-label="Map showing the captured inspection location and its accuracy radius"></div>
+            <div class="map-readout"><span><i class="accuracy-swatch"></i>Accuracy radius</span><strong id="accuracyReadout">Waiting for GPS</strong><a id="openMapLink" href="https://www.openstreetmap.org" target="_blank" rel="noopener">Open larger map</a></div>
+          </div>
+          <div class="field-grid three">
+            <label>Inspected by<input name="inspector" autocomplete="name" required placeholder="Full name"></label>
+            <label>Date<input name="inspectionDate" type="date" required></label>
+            <label>Time<input name="inspectionTime" type="time" required></label>
+          </div>
+          <fieldset><legend>Weather</legend><div class="choice-row" data-choice><label><input type="radio" name="weather" value="Sunny"><span>Sunny</span></label><label><input type="radio" name="weather" value="Cloudy"><span>Cloudy</span></label><label><input type="radio" name="weather" value="Light rain"><span>Light rain</span></label><label><input type="radio" name="weather" value="Heavy rain"><span>Heavy rain</span></label></div></fieldset>
+          <div class="field-grid two">
+            <label>Slope ID<input name="slopeId" required placeholder="e.g. SDEB-P1-042"></label>
+            <label>Slope name<input name="slopeName" placeholder="Known site name"></label>
+            <label>Latitude (WGS84)<input id="latitude" name="latitude" inputmode="decimal" placeholder="1.492659"></label>
+            <label>Longitude (WGS84)<input id="longitude" name="longitude" inputmode="decimal" placeholder="103.741359"></label>
+            <input id="gpsAccuracy" name="gpsAccuracy" type="hidden">
+            <input id="gpsCapturedAt" name="gpsCapturedAt" type="hidden">
+          </div>
+          <div class="field-grid three">
+            <label>Section<select name="section"><option value="">Select</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select></label>
+            <label>Bound<select name="bound"><option value="">Select</option><option>East</option><option>West</option><option>North</option><option>South</option></select></label>
+            <label>Slope type<select name="slopeType"><option value="">Select</option><option>Cut</option><option>Embankment</option></select></label>
+            <label>Route<select name="route"><option>Senai - Desaru</option><option>PGC</option><option>Link - Road</option></select></label>
+            <label>Start KM<input name="startKm" inputmode="decimal"></label>
+            <label>End KM<input name="endKm" inputmode="decimal"></label>
+          </div>
+        </section>
+
+        <section class="form-step" data-step="1">
+          <div class="step-heading"><div><span>02</span><h2>Measure the geometry</h2></div><p>Record the slope profile and its position.</p></div>
+          <div class="field-grid four">
+            <label>Number of berms<input name="berms" type="number" min="0" max="20" inputmode="numeric"></label>
+            <label>Height (m)<input name="height" type="number" min="0" step="0.1" inputmode="decimal"></label>
+            <label>Length (m)<input name="length" type="number" min="0" step="0.1" inputmode="decimal"></label>
+            <label>Angle (°)<input name="angle" type="number" min="0" max="90" inputmode="decimal"></label>
+          </div>
+          <label>Type of berm<input name="bermType" placeholder="Describe material or construction"></label>
+          <fieldset><legend>Cross section</legend><div class="visual-choices"><label><input type="radio" name="crossSection" value="Concave"><span class="profile concave"></span><b>Concave</b></label><label><input type="radio" name="crossSection" value="Straight"><span class="profile straight"></span><b>Straight</b></label><label><input type="radio" name="crossSection" value="Convex"><span class="profile convex"></span><b>Convex</b></label></div></fieldset>
+          <fieldset><legend>Topographic position</legend><div class="choice-row" data-choice><label><input type="radio" name="topography" value="Top"><span>Top</span></label><label><input type="radio" name="topography" value="Middle"><span>Middle</span></label><label><input type="radio" name="topography" value="Base"><span>Base</span></label><label><input type="radio" name="topography" value="Basin"><span>Basin</span></label><label><input type="radio" name="topography" value="Sideling embankment"><span>Sideling</span></label></div></fieldset>
+        </section>
+
+        <section class="form-step" data-step="2">
+          <div class="step-heading"><div><span>03</span><h2>Rate the condition</h2></div><p>Risk is calculated from the two ratings below.</p></div>
+          <div class="risk-tool">
+            <div class="rating-inputs">
+              <label>Risk to road users (RL)<input id="rl" name="rl" type="range" min="1" max="5" value="1"><output id="rlOutput">1 — Zero</output></label>
+              <label>Relative failure risk (RF)<input id="rf" name="rf" type="range" min="1" max="5" value="1"><output id="rfOutput">1 — Very shallow</output></label>
+            </div>
+            <div class="risk-result risk-1" id="riskResult"><span>Overall risk</span><strong id="riskClass">1</strong><b id="riskLabel">Zero risk</b><small id="frequencyLabel">Inspect in 18–24 months</small></div>
+          </div>
+          <div class="field-grid two">
+            <label>Surface condition<select name="surfaceCondition"><option value="">Select</option><option>Good</option><option>Fair</option><option>Average</option><option>Poor</option></select></label>
+            <label>Drainage condition<select name="drainageCondition"><option value="">Select</option><option>Good</option><option>Fair</option><option>Average</option><option>Poor</option></select></label>
+            <label>Distress condition<select name="distress"><option>None</option><option>Erosion</option><option>Cracking</option><option>Failure</option></select></label>
+            <label>Grass height<input name="grassHeight" placeholder="e.g. 0.4 m"></label>
+          </div>
+          <fieldset><legend>Observed warning signs</legend><div class="check-grid"><label><input type="checkbox" name="signs" value="Vertical movement"><span>Vertical movement</span></label><label><input type="checkbox" name="signs" value="Horizontal movement"><span>Horizontal movement</span></label><label><input type="checkbox" name="signs" value="Slips or slides"><span>Slips / slides</span></label><label><input type="checkbox" name="signs" value="Erosion or scour"><span>Erosion / scour</span></label><label><input type="checkbox" name="signs" value="Water marks"><span>Spring / water marks</span></label><label><input type="checkbox" name="signs" value="Drain blockage"><span>Drain blockage</span></label></div></fieldset>
+          <label>Existing stabilisation works<select name="stabilisation"><option>None</option><option>Rock filled</option><option>Normal filled</option><option>Soil nailing &amp; guniting</option><option>Gabion</option><option>Horizontal drain</option><option>Other</option></select></label>
+        </section>
+
+        <section class="form-step" data-step="3">
+          <div class="step-heading"><div><span>04</span><h2>Document damage</h2></div><p>Photograph what the next team needs to see.</p></div>
+          <label class="photo-drop" for="photoInput"><input id="photoInput" name="photos" type="file" accept="image/*" capture="environment" multiple><span class="camera-icon">+</span><strong>Add site photos</strong><small>Use camera or choose images · up to 6</small></label>
+          <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
+          <div class="field-grid two">
+            <label>Slope update date<input name="updateDate" type="date"></label>
+            <label>Damage date<input name="damageDate" type="date"></label>
+            <label>Expected repair completion<input name="repairDate" type="date"></label>
+          </div>
+          <label>Slope mitigation<textarea name="mitigation" rows="3" placeholder="Immediate measures already taken"></textarea></label>
+          <label>Proposed repair method<textarea name="repairMethod" rows="3" placeholder="Recommended rectification work"></textarea></label>
+          <label>Remarks<textarea name="remarks" rows="4" placeholder="Anything else the response team should know"></textarea></label>
+        </section>
+
+        <section class="form-step" data-step="4">
+          <div class="step-heading"><div><span>05</span><h2>Review the inspection</h2></div><p>Confirm the record before saving it.</p></div>
+          <div id="reviewContent" class="review-content"></div>
+          <div class="declaration"><label><input id="confirmCheck" type="checkbox" required><span>I confirm this inspection is complete and accurate.</span></label></div>
+          <button class="primary-button finish" id="finishButton" type="submit">Save completed inspection</button>
+        </section>
+
+        <nav class="form-actions" aria-label="Form navigation"><button class="secondary-button" id="backButton" type="button" disabled>Back</button><button class="primary-button" id="nextButton" type="button">Continue to geometry</button></nav>
+      </div>
+    </form>
+
+    <section class="success-screen" id="successScreen" hidden>
+      <div class="success-mark">✓</div><p>Inspection saved</p><h2 id="successTitle">Slope record complete</h2><p>The record is stored on this device for this MVP.</p>
+      <div class="success-actions"><button class="primary-button" id="pdfButton" type="button">Save report as PDF</button><button class="secondary-button" id="downloadButton" type="button">Download data</button><button class="secondary-button" id="newButton" type="button">Start another</button></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
