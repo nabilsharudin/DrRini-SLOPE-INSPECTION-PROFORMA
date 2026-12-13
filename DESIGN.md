@@ -9,7 +9,7 @@ mode: operate
 
 The inspection route is a split-screen engineering workbench: workflow, active form, and live telemetry remain spatially stable while the inspector advances through one bounded step at a time. It refuses the stacked questionnaire and generic dashboard card grid.
 
-## Color
+## Colors
 
 - App canvas: `#F8FAFC`
 - Working white: `#FFFFFF`
@@ -18,6 +18,7 @@ The inspection route is a split-screen engineering workbench: workflow, active f
 - Panel line: `#E2E8F0`
 - Deep teal: `#0F766E`, reserved for current position, selection, and the single primary action
 - Risk colors remain semantic and appear only on RX status
+- Engineering schematics use named ink, muted, line, fill, surface, accent, and warning tokens; do not repeat raw SVG colors
 
 ## Typography
 
@@ -34,3 +35,14 @@ Use a compact workhorse system sans. Headings are left aligned and sentence case
 ## Interaction
 
 Only PDF export is solid teal. Word export and other secondary actions are text or outline controls. Selected choices use a pale teal surface, teal border, and dark teal text. The right rail reacts to geometry and failure-mode selection without decorative motion.
+
+## Components
+
+- **Primary action:** solid deep teal, white text, minimum 44px touch height. Reserve it for the main forward or export action in a region.
+- **Secondary action:** white or transparent surface, slate border, dark slate text, minimum 44px touch height for field controls.
+- **Field input:** white surface, one-pixel slate border, six-pixel radius, persistent label, teal focus ring, and a 44px minimum height.
+- **Segmented group:** wrap tactile choices with a 44px minimum height; selected state uses teal-50, teal-600 border, and teal-900 text.
+- **Work sheet:** white surface, one-pixel panel line, eight-pixel radius, no shadow, uppercase micro-header, and generous body padding.
+- **Risk badge:** compact semantic color label that always includes both the RX number and written risk class.
+- **Inventory row:** dense tabular desktop row; on phones it becomes a readable summary with route, KM, section, status, risk, and a full-width inspection action.
+- **Dialog surface:** labelled modal or drawer with focus containment, Escape dismissal, trigger focus restoration, and no heavy shadow.

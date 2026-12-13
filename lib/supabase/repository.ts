@@ -28,6 +28,7 @@ export type StoredInspection = {
 };
 
 export type InspectionPhoto = { name: string; file?: File; storagePath?: string };
+export type PersistedPhoto = { name: string; storagePath: string; url: string };
 
 function requireClient() {
   const supabase = getSupabaseBrowserClient();
@@ -64,30 +65,34 @@ function safeFolderName(value: string) {
 async function uploadPhotos(slopeDesignation:string,photos:InspectionPhoto[]){
   const supabase=requireClient();
   const uploadBatch=crypto.randomUUID();
-  const imagePaths:string[]=photos.flatMap(photo=>photo.storagePath?[photo.storagePath]:[]);
+  const persistedPhotos:PersistedPhoto[]=[];
   for(const [index,photo] of photos.entries()){
-    if(!photo.file)continue;
-    const path=`${safeFolderName(slopeDesignation)}/${uploadBatch}/${String(index+1).padStart(2,"0")}-${safeFileName(photo.name)}`;
-    const {error}=await supabase.storage.from("inspection-photos").upload(path,photo.file,{cacheControl:"3600",upsert:false});
-    if(error)throw error;
-    imagePaths.push(path);
+    let path=photo.storagePath;
+    if(!path&&photo.file){
+      path=`${safeFolderName(slopeDesignation)}/${uploadBatch}/${String(index+1).padStart(2,"0")}-${safeFileName(photo.name)}`;
+      const {error}=await supabase.storage.from("inspection-photos").upload(path,photo.file,{cacheControl:"3600",upsert:false});
+      if(error)throw error;
+    }
+    if(!path)continue;
+    persistedPhotos.push({name:photo.name,storagePath:path,url:supabase.storage.from("inspection-photos").getPublicUrl(path).data.publicUrl});
   }
-  return imagePaths;
+  return persistedPhotos;
 }
 
 export async function persistDraft(input: { slopeDesignation: string; formData: Record<string, string | string[]>; rx: number; photos: InspectionPhoto[] }) {
   const supabase = requireClient();
-  const imagePaths=await uploadPhotos(input.slopeDesignation,input.photos);
-  const payload:Record<string,unknown>={slope_designation:input.slopeDesignation,form_data:input.formData,rx:input.rx,status:"draft",updated_at:new Date().toISOString()};
-  if(imagePaths.length)payload.image_paths=imagePaths;
+  const photos=await uploadPhotos(input.slopeDesignation,input.photos);
+  const imagePaths=photos.map(photo=>photo.storagePath);
+  const payload:Record<string,unknown>={slope_designation:input.slopeDesignation,form_data:input.formData,rx:input.rx,status:"draft",image_paths:imagePaths,updated_at:new Date().toISOString()};
   const { error } = await supabase.from("inspections").upsert(payload, { onConflict: "slope_designation" });
   if (error) throw error;
-  return {imagePaths,imageUrls:imagePaths.map(path=>supabase.storage.from("inspection-photos").getPublicUrl(path).data.publicUrl)};
+  return {photos,imagePaths,imageUrls:photos.map(photo=>photo.url)};
 }
 
 export async function persistInspection(input: { slopeDesignation: string; formData: Record<string, string | string[]>; rx: number; photos: InspectionPhoto[] }) {
   const supabase = requireClient();
-  const imagePaths=await uploadPhotos(input.slopeDesignation,input.photos);
+  const photos=await uploadPhotos(input.slopeDesignation,input.photos);
+  const imagePaths=photos.map(photo=>photo.storagePath);
 
   const { error } = await supabase.from("inspections").upsert({
     slope_designation: input.slopeDesignation,
@@ -98,5 +103,5 @@ export async function persistInspection(input: { slopeDesignation: string; formD
     updated_at: new Date().toISOString(),
   }, { onConflict: "slope_designation" });
   if (error) throw error;
-  return {imagePaths,imageUrls:imagePaths.map(path=>supabase.storage.from("inspection-photos").getPublicUrl(path).data.publicUrl)};
+  return {photos,imagePaths,imageUrls:photos.map(photo=>photo.url)};
 }

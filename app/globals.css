@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root { --basalt:#0f172a; --slate:#475569; --line:#e2e8f0; --canvas:#f8fafc; --teal:#0f766e; }
+:root { --basalt:#0f172a; --slate:#475569; --line:#e2e8f0; --canvas:#f8fafc; --teal:#0f766e; --schematic-ink:#0f172a; --schematic-muted:#64748b; --schematic-line:#94a3b8; --schematic-fill:#e2e8f0; --schematic-surface:#f1f5f9; --schematic-accent:#0f766e; --schematic-accent-soft:#f0fdfa; --schematic-warning:#ea580c; }
 * { box-sizing: border-box; }
 html { background: var(--canvas); }
 body { margin: 0; color: var(--basalt); background: var(--canvas); font-family: "Segoe UI", Arial, sans-serif; }
@@ -16,7 +16,7 @@ button { cursor: pointer; }
 .sdeb-mark i:nth-child(1){height:10px}.sdeb-mark i:nth-child(2){height:17px}.sdeb-mark i:nth-child(3){height:24px}
 .num { font-variant-numeric: tabular-nums; }
 .field-label { display:block; margin-bottom:.45rem; font-size:.72rem; line-height:1rem; font-weight:650; color:#475569; }
-.field-input { width:100%; min-height:2.5rem; border:1px solid #cbd5e1; border-radius:6px; background:white; padding:.55rem .7rem; color:#0f172a; outline:none; }
+.field-input { width:100%; min-height:2.75rem; border:1px solid #cbd5e1; border-radius:6px; background:white; padding:.55rem .7rem; color:#0f172a; outline:none; }
 .field-input::placeholder { color:#526168; opacity:1; }
 .field-input:focus { border-color:#0f766e; box-shadow:0 0 0 1px #0f766e; }
 .panel { border:0; border-radius:0; background:transparent; }
@@ -35,7 +35,7 @@ button { cursor: pointer; }
 .app-shell ::-webkit-scrollbar-track { background:#e7eeec; }
 .app-shell ::-webkit-scrollbar-thumb { background:#9fb0ad; border:2px solid #e7eeec; }
 .workbench { --wb-header:56px; background:#f8fafc; }
-.workbench button { box-shadow:none; }
+.workbench button { min-height:44px; box-shadow:none; }
 .workbench-header > div:nth-child(3) { display:none !important; }
 .workbench-grid { display:grid; grid-template-columns:240px minmax(0,1fr) 340px; align-items:start; min-height:calc(100vh - var(--wb-header)); }
 .step-sidebar { position:sticky; top:var(--wb-header); display:flex; height:calc(100vh - var(--wb-header)); flex-direction:column; }
