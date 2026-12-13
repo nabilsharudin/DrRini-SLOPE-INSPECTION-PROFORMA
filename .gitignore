@@ -4,3 +4,4 @@ out/
 tmp/
 *.log
 .env*
+!.env.example

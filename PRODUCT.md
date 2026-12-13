@@ -25,10 +25,10 @@ Inspections happen along the Senai-Desaru Expressway network. Users work with ro
 ## Capabilities and Constraints
 
 - Open access with no accounts, roles, usernames, or passwords.
-- UI-only MVP with no backend or shared database.
 - Automatic device GPS with reported accuracy and manual fallback.
-- Client-side mock inventory, local draft storage, photo preview, risk calculation, and browser PDF export.
-- A database is intentionally deferred unless shared history or cross-device access becomes necessary.
+- Supabase Postgres stores the seeded slope inventory, shared drafts, and completed inspections; Storage holds field photographs.
+- Records are keyed by slope designation and shared with anyone who can access the application.
+- Risk calculation and PDF export remain client-side.
 
 ## Brand Commitments
 

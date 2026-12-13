@@ -1,5 +1,5 @@
 ---
-world: field-survey-ledger
+world: engineering-workbench
 mode: operate
 ---
 
@@ -7,30 +7,30 @@ mode: operate
 
 ## Direction
 
-The interface behaves like a contemporary highway survey ledger: precise datum lines, chainage markers, compact tables, and flat working surfaces. It refuses the generic SaaS language of stacked rounded cards, decorative metric tiles, and excessive pills.
+The inspection route is a split-screen engineering workbench: workflow, active form, and live telemetry remain spatially stable while the inspector advances through one bounded step at a time. It refuses the stacked questionnaire and generic dashboard card grid.
 
 ## Color
 
-- Survey paper: `#F4F7F5`
+- App canvas: `#F8FAFC`
 - Working white: `#FFFFFF`
-- Basalt ink: `#101C21`
-- Secondary graphite: `#526168`
-- Datum line: `#CCD6D4`
-- SDEB teal: `#00796F`, reserved for current position, selection, and primary action
+- High-contrast ink: `#0F172A`
+- Secondary slate: `#475569`
+- Panel line: `#E2E8F0`
+- Deep teal: `#0F766E`, reserved for current position, selection, and the single primary action
 - Risk colors remain semantic and appear only on RX status
 
 ## Typography
 
-Use a compact workhorse sans stack. Headings are left aligned, sentence case, and tightly set without eyebrow labels. Measurements, coordinates, dates, KM chainage, and risk values use tabular numerals.
+Use a compact workhorse system sans. Headings are left aligned and sentence case. Group labels are uppercase micro-headers. Measurements, coordinates, dates, KM chainage, and risk values use tabular numerals.
 
 ## Structure
 
-- A dark project masthead establishes location and product identity.
-- Inventory reads as an asset ledger, not a card dashboard.
-- Inspection uses a vertical field index on wide screens and a compact horizontal index on phones.
-- Sections are divided by datum rules and labeled bands instead of floating cards.
-- Corners stay small; shadows are absent.
+- A 56px utility header carries the breadcrumb, active asset, local save, and PDF export.
+- Desktop inspection uses a 240px step rail, fluid form canvas capped at 3xl, and 340px sticky telemetry rail.
+- The center renders only the active step and ends with an internal sticky step bar.
+- Tablet and phone layouts convert the step rail into a horizontal strip and place telemetry after the form.
+- Panels use one-pixel borders, six-to-eight-pixel radii, and no shadows or gradients.
 
 ## Interaction
 
-Only the primary action is solid teal. Secondary actions are text or outline controls. Selected choices use a filled teal field with a clear border. Motion is limited to drawers, disclosure, and state confirmation.
+Only PDF export is solid teal. Secondary actions are text or outline controls. Selected choices use a pale teal surface, teal border, and dark teal text. The right rail reacts to geometry and failure-mode selection without decorative motion.
