@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "docx": "^9.16.0",
     "lucide-react": "latest",
     "next": "latest",
     "react": "latest",

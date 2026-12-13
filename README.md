@@ -22,7 +22,7 @@ Open `http://localhost:3000`. Do not open `index.html` directly; GPS and web map
 - Rockslope-specific distress and stabilisation controls
 - Damage image capture, preview, and shared Supabase Storage upload
 - Response-management timeline fields
-- Print-ready SDEB proforma preview and browser PDF export
+- Print-ready SDEB proforma preview with browser PDF and editable Word (`.docx`) export
 - Local draft saving and Supabase-backed completed inspections
 
 ## Connect Supabase
