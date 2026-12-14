@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Activity, AlertTriangle, ArrowLeft, Camera, Check, ChevronRight, ClipboardCheck,
-  Download, Eye, FileDown, FileText, Filter, ImagePlus, MapPin, Mountain, Navigation,
+  Download, Eye, FileDown, FileSpreadsheet, FileText, Filter, ImagePlus, MapPin, Mountain, Navigation,
   PanelRightOpen, Plus, RotateCcw, Ruler, Save, Search, SlidersHorizontal, Wrench, X,
 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { loadRockslopeWorkspace, persistDraft, persistInspection, type SlopeAssetRecord, type StoredInspection } from "@/lib/supabase/repository";
 import { exportRockslopeDocx } from "@/lib/export/rockslope-docx";
+import { downloadRockslopeCsv, type CsvAsset, type CsvInspection } from "@/lib/export/rockslope-csv";
 import { calculateRisk, riskMatrix, riskMeta } from "@/lib/risk";
 
 type FormState = Record<string, string | string[]>;
@@ -61,6 +62,10 @@ function inventoryRowFromSupabase(asset:SlopeAssetRecord,risk:number|null,last:s
   const site=feature!=="-"?feature:asset.locality_name;
   const km=Number(asset.km).toFixed(3);
   return {id:asset.designation,name:`${site} · ${asset.bound_name}bound · Slope ${asset.slope_number}`,route:asset.route_name,km,surface:"Rockslope",risk,frequency:risk?`${riskMeta[risk-1].frequency} mo`:"Not set",last,due:risk!==null&&risk>=4,routeCode:asset.route_code,section:asset.section_code,subSection:asset.subsection_code,bound:asset.bound_name,locality:asset.locality_name,ramp:asset.ramp_id??"-",feature,slopeNumber:String(asset.slope_number),designation:asset.designation};
+}
+function csvAssetFromInventoryRow(row:InventoryRow):CsvAsset{
+  const [assetCode,routeCode,sectionCode,subsectionCode,boundCode,localityCode,rampId,featureCode]=row.designation.split("/");
+  return {designation:row.designation,asset_code:assetCode,route_code:routeCode,route_name:row.route,section_code:sectionCode,subsection_code:subsectionCode,bound_code:boundCode,bound_name:row.bound,locality_code:localityCode,locality_name:row.locality,ramp_id:rampId,feature_code:featureCode,feature_name:row.feature,km:row.km,slope_number:row.slopeNumber};
 }
 const initialForm: FormState = {
   inspectedBy:"", date:new Date().toISOString().slice(0,10), time:"", meridiem:"AM", weather:"Sunny",
@@ -139,6 +144,8 @@ export default function Page() {
   const [saved,setSaved]=useState(false);
   const [wordExporting,setWordExporting]=useState(false);
   const [wordExportError,setWordExportError]=useState("");
+  const [csvExporting,setCsvExporting]=useState(false);
+  const [csvExportError,setCsvExportError]=useState("");
   const [syncStatus,setSyncStatus]=useState<"local"|"connecting"|"synced"|"saving"|"error">(isSupabaseConfigured()?"connecting":"local");
   const [syncError,setSyncError]=useState("");
   const [savedForms,setSavedForms]=useState<Record<string,FormState>>({});
@@ -212,6 +219,20 @@ export default function Page() {
     catch(error){setWordExportError(error instanceof Error?error.message:"The Word report could not be generated.")}
     finally{setWordExporting(false)}
   };
+  const exportCsv=async()=>{
+    setCsvExporting(true);setCsvExportError("");
+    try{
+      let assets:CsvAsset[];
+      let inspections:CsvInspection[];
+      if(isSupabaseConfigured())({assets,inspections}=await loadRockslopeWorkspace());
+      else{
+        assets=rows.map(csvAssetFromInventoryRow);
+        inspections=Object.entries(savedForms).map(([slopeDesignation,formData])=>{const row=rows.find(item=>item.id===slopeDesignation);return {slope_designation:slopeDesignation,form_data:formData,rx:row?.risk,status:row?.last==="Draft saved"?"draft":"completed",updated_at:null}});
+      }
+      downloadRockslopeCsv({assets,inspections,formFields:Object.keys(initialForm)});
+    }catch(error){setCsvExportError(error instanceof Error?error.message:"The CSV export could not be generated. Check the connection and try again.")}
+    finally{setCsvExporting(false)}
+  };
   const startInspection=()=>{localStorage.removeItem("sdeb-rockslope-draft");setForm(initialForm);replaceImages([]);setSyncError("");setSaved(false);setStep(0);setView("inspection")};
   const finishInspection=async()=>{
     const id=value("slopeId");
@@ -232,8 +253,8 @@ export default function Page() {
     <TopNav/>
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="inventory-heading flex flex-col justify-between gap-5 border-b border-slate-300 pb-7 md:flex-row md:items-end">
-        <div><h1 className="text-4xl font-semibold tracking-tight text-slate-950">Rockslope register</h1><p className="mt-3 max-w-2xl text-sm text-slate-600">Inspection status, chainage and field condition for exposed rock assets on the SDEB network.</p><div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-[11px] font-semibold text-slate-700 num"><span>SENAI - DESARU EXPRESSWAY</span><span>WGS84 FIELD POSITION</span><span>{rows.length} ASSETS</span><span>{syncStatus==="synced"?"SUPABASE CONNECTED":syncStatus==="connecting"?"CONNECTING TO SUPABASE":syncStatus==="error"?"SUPABASE UNAVAILABLE":"LOCAL MVP MODE"}</span></div>{syncError&&<p className="mt-2 text-xs text-red-700">{syncError}</p>}</div>
-        <button onClick={startInspection} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"><Plus size={17}/>New rockslope inspection</button>
+        <div><h1 className="text-4xl font-semibold tracking-tight text-slate-950">Rockslope register</h1><p className="mt-3 max-w-2xl text-sm text-slate-600">Inspection status, chainage and field condition for exposed rock assets on the SDEB network.</p><div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-[11px] font-semibold text-slate-700 num"><span>SENAI - DESARU EXPRESSWAY</span><span>WGS84 FIELD POSITION</span><span>{rows.length} ASSETS</span><span>{syncStatus==="synced"?"SUPABASE CONNECTED":syncStatus==="connecting"?"CONNECTING TO SUPABASE":syncStatus==="error"?"SUPABASE UNAVAILABLE":"LOCAL MVP MODE"}</span></div>{(syncError||csvExportError)&&<p role="alert" className="mt-2 text-xs text-red-700">{csvExportError||syncError}</p>}</div>
+        <div className="flex flex-col gap-2 sm:flex-row"><button disabled={csvExporting} onClick={exportCsv} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"><FileSpreadsheet size={17}/>{csvExporting?"Preparing CSV…":"Export all CSV"}</button><button onClick={startInspection} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800"><Plus size={17}/>New rockslope inspection</button></div>
       </div>
       <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full max-w-md"><Search size={16} className="absolute left-3 top-3 text-slate-500"/><input value={query} onChange={e=>setQuery(e.target.value)} className="field-input" style={{paddingLeft:"2.35rem"}} placeholder="Search designation, site or slope number"/></div>

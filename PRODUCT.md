@@ -16,7 +16,7 @@ Anyone carrying out or reviewing an SDEB rockslope field inspection. The primary
 
 ## Product Purpose
 
-Replace the four-page SDEB paper proforma with a guided rockslope inspection that captures field position, slope geometry, condition, risk, damage evidence, response dates, and downloadable PDF and Word reports.
+Replace the four-page SDEB paper proforma with a guided rockslope inspection that captures field position, slope geometry, condition, risk, damage evidence, response dates, and downloadable PDF, Word, and register-wide CSV reports.
 
 ## Operating Context
 
@@ -28,7 +28,7 @@ Inspections happen along the Senai-Desaru Expressway network. Users work with ro
 - Automatic device GPS with reported accuracy and manual fallback.
 - Supabase Postgres stores the seeded slope inventory, shared drafts, and completed inspections; Storage holds field photographs.
 - Records are keyed by slope designation and shared with anyone who can access the application.
-- Risk calculation and PDF and Word export remain client-side.
+- Risk calculation and PDF, Word, and CSV export remain client-side. CSV contains asset and inspection fields but never photograph paths or image data.
 
 ## Brand Commitments
 
@@ -46,7 +46,7 @@ SDEB Rockslope Inventory & Inspection. Use exact engineering terminology from th
 2. Accuracy and uncertainty must be visible, especially for GPS and risk.
 3. The paper proforma's terminology remains recognizable.
 4. One clear primary action per view.
-5. Completed inspections remain portable through PDF and editable Word export.
+5. Completed inspections remain portable through PDF and editable Word export; the full register remains analyzable through CSV.
 
 ## Accessibility & Inclusion
 

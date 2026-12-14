@@ -26,7 +26,7 @@ Use a compact workhorse system sans. Headings are left aligned and sentence case
 
 ## Structure
 
-- A 56px utility header carries the breadcrumb, active asset, local save, secondary Word export, and primary PDF export.
+- A 56px utility header carries the breadcrumb, active asset, local save, secondary Word export, and primary PDF export. Register-wide CSV export stays on the inventory view.
 - Desktop inspection uses a 240px step rail, fluid form canvas capped at 3xl, and 340px sticky telemetry rail.
 - The center renders only the active step and ends with an internal sticky step bar.
 - Tablet and phone layouts convert the step rail into a horizontal strip and place telemetry after the form.
@@ -34,7 +34,7 @@ Use a compact workhorse system sans. Headings are left aligned and sentence case
 
 ## Interaction
 
-Only PDF export is solid teal. Word export and other secondary actions are text or outline controls. Selected choices use a pale teal surface, teal border, and dark teal text. The right rail reacts to geometry and failure-mode selection without decorative motion.
+Only PDF export and the inventory's new-inspection action are solid teal in their respective views. Word and CSV export remain outline controls. Selected choices use a pale teal surface, teal border, and dark teal text. The right rail reacts to geometry and failure-mode selection without decorative motion.
 
 ## Components
 

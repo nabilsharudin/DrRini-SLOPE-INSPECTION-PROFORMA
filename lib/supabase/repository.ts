@@ -2,6 +2,7 @@ import { getSupabaseBrowserClient } from "./client";
 
 export type SlopeAssetRecord = {
   designation: string;
+  asset_code: string;
   route_code: string;
   route_name: string;
   section_code: string;
@@ -39,7 +40,7 @@ function requireClient() {
 export async function loadRockslopeWorkspace() {
   const supabase = requireClient();
   const [assetsResult, inspectionsResult] = await Promise.all([
-    supabase.from("slope_assets").select("designation,route_code,route_name,section_code,subsection_code,bound_code,bound_name,locality_code,locality_name,ramp_id,feature_code,feature_name,km,slope_number").order("km"),
+    supabase.from("slope_assets").select("designation,asset_code,route_code,route_name,section_code,subsection_code,bound_code,bound_name,locality_code,locality_name,ramp_id,feature_code,feature_name,km,slope_number").order("km"),
     supabase.from("inspections").select("slope_designation,form_data,rx,status,image_paths,updated_at").order("updated_at", { ascending: false }),
   ]);
   if (assetsResult.error) throw assetsResult.error;
